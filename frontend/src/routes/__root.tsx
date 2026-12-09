@@ -137,10 +137,25 @@ function RootComponent() {
       <AuthProvider>
         <ConveyorProvider>
           <TooltipProvider delayDuration={200}>
-            <div className="min-h-screen w-full overflow-x-hidden bg-background">
+            <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-background">
               <Header />
               {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-              <Outlet />
+              <div className="flex-1">
+                <Outlet />
+              </div>
+              <footer className="border-t border-border/70 bg-panel-raised/60 px-4 py-4 text-xs text-muted-foreground sm:px-6">
+                <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-3">
+                  <span>&copy; 2026 ConveyorGuard AI. All rights reserved.</span>
+                  <nav aria-label="Legal Navigation" className="flex items-center gap-4">
+                    <Link to="/privacy" className="transition-colors hover:text-foreground">
+                      Privacy Policy
+                    </Link>
+                    <Link to="/terms" className="transition-colors hover:text-foreground">
+                      Terms of Service
+                    </Link>
+                  </nav>
+                </div>
+              </footer>
               <WorkOrderModal />
               <GoogleAuthModal />
             </div>
