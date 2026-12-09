@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowRight, BrainCircuit } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -42,15 +41,13 @@ export function Hero() {
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button
-              type="button"
-              size="lg"
-              onClick={() => scrollTo("ai-vision-section")}
-              className="min-h-12 px-6 text-xs font-bold tracking-[0.16em] uppercase shadow-lg shadow-primary/20"
+            <Link
+              to="/inspection"
+              className="inline-flex min-h-12 items-center gap-2 rounded-md bg-primary px-6 text-xs font-bold tracking-[0.16em] uppercase text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 active:scale-95"
             >
               Inspect the belt
               <ArrowRight className="size-4" aria-hidden />
-            </Button>
+            </Link>
 
             <Link
               to="/ai-insights"
@@ -78,10 +75,10 @@ export function Hero() {
       <div className="relative flex items-center justify-end pt-4 text-xs text-muted-foreground">
         <button
           type="button"
-          onClick={() => scrollTo("ai-vision-section")}
+          onClick={() => scrollTo("features-section")}
           className="flex items-center gap-1.5 font-semibold text-foreground hover:text-info uppercase tracking-wider transition-colors cursor-pointer"
         >
-          <span>Scroll to Live Monitor</span>
+          <span>Explore Features</span>
           <ArrowDown className="size-3.5 animate-bounce" />
         </button>
       </div>

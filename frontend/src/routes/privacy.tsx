@@ -228,8 +228,7 @@ function PrivacyPolicy() {
               </li>
               <li>
                 <strong>Request Access or Deletion:</strong> You may request access to, correction
-                of, or deletion of any personal data associated with your account by contacting us
-                using the details below.
+                of, or deletion of any personal data associated with your account at any time.
               </li>
             </ul>
           </section>
@@ -242,23 +241,6 @@ function PrivacyPolicy() {
               We may update this Privacy Policy from time to time to reflect changes in our
               practices or legal requirements. Any updates will be posted on this page with an
               updated effective date.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-info sm:text-xl">9. Contact Us</h2>
-            <p>
-              If you have any questions about this Privacy Policy, our data practices, or wish to
-              request data deletion, please reach out to the ConveyorGuard AI maintainers via our{" "}
-              <a
-                href="https://github.com/Caleb-the-exotic/ConveyorGuardAI/issues"
-                className="text-info underline hover:text-info/80"
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub repository
-              </a>
-              .
             </p>
           </section>
         </div>

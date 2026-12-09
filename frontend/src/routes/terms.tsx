@@ -174,24 +174,12 @@ function TermsOfService() {
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-info sm:text-xl">
-              9. Changes to Terms &amp; Contact
+              9. Changes to Terms
             </h2>
             <p>
               We may revise these Terms of Service at any time by updating this page. Your continued
               use of ConveyorGuard AI after any changes constitutes your acceptance of the revised
               terms.
-            </p>
-            <p>
-              For questions regarding these Terms, please contact the maintainers via our{" "}
-              <a
-                href="https://github.com/Caleb-the-exotic/ConveyorGuardAI/issues"
-                className="text-info underline hover:text-info/80"
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub repository
-              </a>
-              .
             </p>
           </section>
         </div>

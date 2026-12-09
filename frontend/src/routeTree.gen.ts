@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiInsightsRouteImport } from './routes/ai-insights'
+import { Route as InspectionRouteImport } from './routes/inspection'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SimulationRouteImport } from './routes/simulation'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const AiInsightsRoute = AiInsightsRouteImport.update({
   id: '/ai-insights',
   path: '/ai-insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InspectionRoute = InspectionRouteImport.update({
+  id: '/inspection',
+  path: '/inspection',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -44,6 +50,7 @@ const TermsRoute = TermsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai-insights': typeof AiInsightsRoute
+  '/inspection': typeof InspectionRoute
   '/privacy': typeof PrivacyRoute
   '/simulation': typeof SimulationRoute
   '/terms': typeof TermsRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ai-insights': typeof AiInsightsRoute
+  '/inspection': typeof InspectionRoute
   '/privacy': typeof PrivacyRoute
   '/simulation': typeof SimulationRoute
   '/terms': typeof TermsRoute
@@ -59,21 +67,32 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ai-insights': typeof AiInsightsRoute
+  '/inspection': typeof InspectionRoute
   '/privacy': typeof PrivacyRoute
   '/simulation': typeof SimulationRoute
   '/terms': typeof TermsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ai-insights' | '/privacy' | '/simulation' | '/terms'
+  fullPaths:
+    '/' | '/ai-insights' | '/inspection' | '/privacy' | '/simulation' | '/terms'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ai-insights' | '/privacy' | '/simulation' | '/terms'
-  id: '__root__' | '/' | '/ai-insights' | '/privacy' | '/simulation' | '/terms'
+  to:
+    '/' | '/ai-insights' | '/inspection' | '/privacy' | '/simulation' | '/terms'
+  id:
+    | '__root__'
+    | '/'
+    | '/ai-insights'
+    | '/inspection'
+    | '/privacy'
+    | '/simulation'
+    | '/terms'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AiInsightsRoute: typeof AiInsightsRoute
+  InspectionRoute: typeof InspectionRoute
   PrivacyRoute: typeof PrivacyRoute
   SimulationRoute: typeof SimulationRoute
   TermsRoute: typeof TermsRoute
@@ -93,6 +112,13 @@ declare module '@tanstack/react-router' {
       path: '/ai-insights'
       fullPath: '/ai-insights'
       preLoaderRoute: typeof AiInsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inspection': {
+      id: '/inspection'
+      path: '/inspection'
+      fullPath: '/inspection'
+      preLoaderRoute: typeof InspectionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -122,6 +148,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiInsightsRoute: AiInsightsRoute,
+  InspectionRoute: InspectionRoute,
   PrivacyRoute: PrivacyRoute,
   SimulationRoute: SimulationRoute,
   TermsRoute: TermsRoute,

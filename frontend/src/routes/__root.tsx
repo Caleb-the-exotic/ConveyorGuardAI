@@ -14,6 +14,7 @@ import { ConveyorProvider } from "@/lib/conveyor/store";
 import { AuthProvider } from "@/lib/authContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Header } from "@/components/conveyor/Header";
+import { Footer } from "@/components/conveyor/Footer";
 import { WorkOrderModal } from "@/components/conveyor/WorkOrderModal";
 import { GoogleAuthModal } from "@/components/conveyor/GoogleAuthModal";
 
@@ -143,19 +144,7 @@ function RootComponent() {
               <div className="flex-1">
                 <Outlet />
               </div>
-              <footer className="border-t border-border/70 bg-panel-raised/60 px-4 py-4 text-xs text-muted-foreground sm:px-6">
-                <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-3">
-                  <span>&copy; 2026 ConveyorGuard AI. All rights reserved.</span>
-                  <nav aria-label="Legal Navigation" className="flex items-center gap-4">
-                    <Link to="/privacy" className="transition-colors hover:text-foreground">
-                      Privacy Policy
-                    </Link>
-                    <Link to="/terms" className="transition-colors hover:text-foreground">
-                      Terms of Service
-                    </Link>
-                  </nav>
-                </div>
-              </footer>
+              <Footer />
               <WorkOrderModal />
               <GoogleAuthModal />
             </div>
