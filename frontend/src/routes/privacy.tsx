@@ -51,12 +51,12 @@ function PrivacyPolicy() {
           <p className="mt-2 text-sm text-muted-foreground">
             Effective Date: December 9, 2026 &middot; Application:{" "}
             <a
-              href="https://conveyorguardai.vercel.app"
+              href="https://conveyor-guard-ai.vercel.app"
               className="text-info hover:underline"
               target="_blank"
               rel="noreferrer"
             >
-              conveyorguardai.vercel.app
+              conveyor-guard-ai.vercel.app
             </a>
           </p>
         </header>
@@ -70,12 +70,12 @@ function PrivacyPolicy() {
               personal information. This Privacy Policy explains how we collect, use, store, and
               safeguard your data when you access or use our web application at{" "}
               <a
-                href="https://conveyorguardai.vercel.app"
+                href="https://conveyor-guard-ai.vercel.app"
                 className="text-info underline hover:text-info/80"
                 target="_blank"
                 rel="noreferrer"
               >
-                https://conveyorguardai.vercel.app
+                https://conveyor-guard-ai.vercel.app
               </a>
               .
             </p>

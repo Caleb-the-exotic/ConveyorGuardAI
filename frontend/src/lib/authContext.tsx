@@ -3,8 +3,6 @@ import { toast } from "sonner";
 
 export const GOOGLE_CLIENT_ID =
   "636323915989-tv86d297r75nsghrak09t9u1ct59i2a7.apps.googleusercontent.com";
-export const GOOGLE_CLIENT_SECRET =
-  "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";
 
 export interface AuthUser {
   id: string;
@@ -28,6 +26,45 @@ interface AuthContextType {
   isOtpPending: boolean;
   pendingEmail?: string;
   verifyOtp: (code: string) => Promise<void>;
+}
+
+const PRODUCTION_API_BASE = "https://conveyorguardai.onrender.com";
+
+function isLocalhost() {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1";
+}
+
+async function postAuthEndpoint(path: string, body: Record<string, unknown>) {
+  const configuredBase = import.meta.env.VITE_API_URL as string | undefined;
+  const candidates = configuredBase
+    ? [configuredBase]
+    : isLocalhost()
+      ? ["http://127.0.0.1:8000", "http://localhost:3001", PRODUCTION_API_BASE]
+      : [PRODUCTION_API_BASE];
+
+  let lastResponse: Response | null = null;
+  let lastError: unknown = null;
+
+  for (const base of candidates) {
+    try {
+      const res = await fetch(`${base}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (res.ok || res.status < 500) {
+        return res;
+      }
+      lastResponse = res;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (lastResponse) return lastResponse;
+  throw lastError ?? new Error("Authentication server unreachable.");
 }
 
 const STORAGE_KEY = "conveyorguard_auth_user";
@@ -79,17 +116,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const initiateOtpFlow = async (authUser: AuthUser) => {
     try {
       toast.info("Sending verification code to your email...");
-      const res = await fetch("https://conveyorguardai.onrender.com/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: authUser.email })
-      });
+      const res = await postAuthEndpoint("/api/auth/send-otp", { email: authUser.email });
       if (res.ok) {
         setPendingUser(authUser);
         setIsOtpPending(true);
         toast.success("Verification code sent to your email.");
       } else {
-        toast.error("Failed to send verification code. Please try again.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || data.detail || "Failed to send verification code. Please try again.");
       }
     } catch (err) {
       console.error(err);
@@ -100,10 +134,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const verifyOtp = async (code: string) => {
     if (!pendingUser) return;
     try {
-      const res = await fetch("https://conveyorguardai.onrender.com/api/auth/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: pendingUser.email, code })
+      const res = await postAuthEndpoint("/api/auth/verify-otp", {
+        email: pendingUser.email,
+        code,
       });
       if (res.ok) {
         setUser(pendingUser);
@@ -114,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         toast.success(`Welcome, ${pendingUser.name}! Login successful.`);
       } else {
         const data = await res.json();
-        toast.error(data.error || "Invalid OTP code.");
+        toast.error(data.error || data.detail || "Invalid OTP code.");
       }
     } catch (err) {
       console.error(err);
@@ -148,7 +181,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (google?.accounts?.oauth2) {
       const tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
-        scope: "email profile openid",
+        scope: "openid email profile",
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         callback: async (resp: any) => {
           if (resp.error) {
@@ -179,7 +212,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         },
       });
-      tokenClient.requestAccessToken({ prompt: "consent" });
+      tokenClient.requestAccessToken({ prompt: "select_account" });
     } else {
       toast.info("Google Identity Services is loading. Please try in a moment.");
     }

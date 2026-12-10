@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useConveyor } from "@/lib/conveyor/store";
+import { useAuth } from "@/lib/authContext";
+import { saveUserReport } from "@/lib/reportHistory";
 import { cn } from "@/lib/utils";
 
 interface WebCitation {
@@ -55,6 +57,7 @@ function sanitizeText(raw: string): string {
 }
 
 export function ExecutiveDiagnosticReport() {
+  const { user } = useAuth();
   const {
     sensors,
     prediction,
@@ -214,6 +217,9 @@ export function ExecutiveDiagnosticReport() {
         };
         setReportData(formatted);
         localStorage.setItem("conveyorguard_latest_ai_report", JSON.stringify(formatted));
+        if (user) {
+          saveUserReport(user, formatted);
+        }
         toast.success("Executive Diagnostic Report successfully updated!");
       } else {
         toast.error("Diagnostic engine communication timed out. Backend may be offline.");
@@ -457,6 +463,36 @@ export function ExecutiveDiagnosticReport() {
 
   return (
     <div className="space-y-4">
+      {/* Print-Only Letterhead with Logo */}
+      <div className="hidden print:flex items-center justify-between border-b-2 border-gray-300 pb-4 mb-4">
+        <div className="flex items-center gap-3">
+          <img
+            src="/logo.png"
+            alt="ConveyorGuard AI Logo"
+            className="size-11 rounded-md object-contain"
+          />
+          <div>
+            <div className="text-lg font-extrabold tracking-wide text-gray-900">
+              CONVEYORGUARD AI
+            </div>
+            <div className="text-xs text-gray-600">
+              Executive Diagnostic &amp; Compliance Report
+            </div>
+          </div>
+        </div>
+        <div className="text-right text-xs text-gray-700">
+          {user ? (
+            <div>
+              <strong>Operator:</strong> {user.name} ({user.email})
+            </div>
+          ) : null}
+          <div>
+            <strong>Generated:</strong>{" "}
+            {reportData.timestamp ? new Date(reportData.timestamp).toLocaleString() : "Live Session"}
+          </div>
+        </div>
+      </div>
+
       {/* Top Banner Card */}
       <div className="relative overflow-hidden rounded-xl border border-border/80 bg-panel p-5 sm:p-6 shadow-xl">
         <div

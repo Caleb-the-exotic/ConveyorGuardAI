@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/80 bg-panel-raised/90 text-muted-foreground">
+    <footer className="print:hidden border-t border-border/80 bg-panel-raised/90 text-muted-foreground">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-12">
         <div className="grid gap-10 md:grid-cols-12 md:items-start">
           {/* Left: App Logo, Name & Summary */}

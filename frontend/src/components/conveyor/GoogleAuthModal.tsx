@@ -8,7 +8,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useAuth, GOOGLE_CLIENT_ID } from "@/lib/authContext";
-import { ShieldCheck, LogOut, CheckCircle2 } from "lucide-react";
+import { getUserReports, printSavedReport, type SavedUserReport } from "@/lib/reportHistory";
+import { ShieldCheck, LogOut, CheckCircle2, FileText, Printer, Eye } from "lucide-react";
 
 export function GoogleAuthModal() {
   const {
@@ -25,6 +26,23 @@ export function GoogleAuthModal() {
   } = useAuth();
 
   const [otpCode, setOtpCode] = useState("");
+  const [userReports, setUserReports] = useState<SavedUserReport[]>([]);
+  const [expandedReportId, setExpandedReportId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOtpPending) {
+      setOtpCode("");
+    }
+  }, [isOtpPending]);
+
+  useEffect(() => {
+    if (isAuthModalOpen && user?.email) {
+      setUserReports(getUserReports(user.email));
+    } else if (!user) {
+      setUserReports([]);
+      setExpandedReportId(null);
+    }
+  }, [isAuthModalOpen, user]);
 
   const googleBtnRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +86,7 @@ export function GoogleAuthModal() {
 
   return (
     <Dialog open={isAuthModalOpen} onOpenChange={setIsAuthModalOpen}>
-      <DialogContent className="sm:max-w-[420px] border-border/80 bg-panel/95 backdrop-blur-xl p-6 shadow-2xl">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto border-border/80 bg-panel/95 backdrop-blur-xl p-6 shadow-2xl">
         <DialogHeader className="space-y-1">
           <div className="flex items-center gap-2 text-info text-xs font-bold uppercase tracking-wider">
             <ShieldCheck className="size-4 text-info" />
@@ -116,6 +134,81 @@ export function GoogleAuthModal() {
                 <span className="text-[0.625rem] font-semibold text-muted-foreground uppercase">Session Started</span>
                 <p className="font-bold text-foreground font-mono">{user.signedInAt}</p>
               </div>
+            </div>
+
+            {/* Per-User Previous Diagnostic Reports */}
+            <div className="space-y-2 rounded-xl border border-border/70 bg-secondary/20 p-3">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-info">
+                  <FileText className="size-3.5" aria-hidden />
+                  Your Generated Reports
+                </span>
+                <span className="text-[0.65rem] font-mono text-muted-foreground">
+                  {userReports.length} saved
+                </span>
+              </div>
+
+              {userReports.length > 0 ? (
+                <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
+                  {userReports.map((item) => {
+                    const isExpanded = expandedReportId === item.id;
+                    const previewText =
+                      item.report.report_markdown ||
+                      item.report.report ||
+                      "No report summary available.";
+                    return (
+                      <div
+                        key={item.id}
+                        className="rounded-lg border border-border/70 bg-panel/80 p-2.5 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate font-bold text-foreground">{item.status}</p>
+                            <p className="text-[0.65rem] font-mono text-muted-foreground">
+                              {item.createdAt}
+                              {item.health != null ? ` · Health ${item.health}%` : ""}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setExpandedReportId(isExpanded ? null : item.id)
+                              }
+                              className="h-7 px-2 text-[0.65rem] font-semibold"
+                            >
+                              <Eye className="mr-1 size-3" aria-hidden />
+                              {isExpanded ? "Hide" : "View"}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => printSavedReport(item)}
+                              className="h-7 border-info/40 px-2 text-[0.65rem] font-semibold text-info hover:bg-info-soft"
+                            >
+                              <Printer className="mr-1 size-3" aria-hidden />
+                              Print
+                            </Button>
+                          </div>
+                        </div>
+
+                        {isExpanded ? (
+                          <div className="mt-2 max-h-32 overflow-y-auto rounded border border-border/60 bg-secondary/40 p-2 text-[0.7rem] leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                            {previewText}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="py-2 text-center text-xs text-muted-foreground">
+                  No reports generated under this account yet. Run an analysis on AI Insights to save one.
+                </p>
+              )}
             </div>
 
             <div className="pt-2">

@@ -51,12 +51,12 @@ function TermsOfService() {
           <p className="mt-2 text-sm text-muted-foreground">
             Effective Date: December 9, 2026 &middot; Application:{" "}
             <a
-              href="https://conveyorguardai.vercel.app"
+              href="https://conveyor-guard-ai.vercel.app"
               className="text-info hover:underline"
               target="_blank"
               rel="noreferrer"
             >
-              conveyorguardai.vercel.app
+              conveyor-guard-ai.vercel.app
             </a>
           </p>
         </header>
@@ -67,12 +67,12 @@ function TermsOfService() {
             <p>
               By accessing or using <strong>ConveyorGuard AI</strong> at{" "}
               <a
-                href="https://conveyorguardai.vercel.app"
+                href="https://conveyor-guard-ai.vercel.app"
                 className="text-info underline hover:text-info/80"
                 target="_blank"
                 rel="noreferrer"
               >
-                https://conveyorguardai.vercel.app
+                https://conveyor-guard-ai.vercel.app
               </a>
               , you agree to be bound by these Terms of Service and our{" "}
               <Link to="/privacy" className="text-info underline hover:text-info/80">
