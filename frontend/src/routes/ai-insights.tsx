@@ -69,7 +69,7 @@ function AIInsightsPage() {
   return (
     <main className="mx-auto w-full max-w-[1800px] space-y-6 px-3 py-4 sm:px-6 sm:py-6">
       {/* AI Intelligence Header Banner */}
-      <div className="relative overflow-hidden rounded-lg border border-border/80 bg-panel p-6 shadow-xl">
+      <div className="relative overflow-hidden rounded-lg border border-border/80 bg-panel p-6 shadow-xl print:hidden">
         <div
           aria-hidden
           className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-info/10 blur-3xl"

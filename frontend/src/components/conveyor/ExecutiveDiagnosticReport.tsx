@@ -957,7 +957,7 @@ export function ExecutiveDiagnosticReport() {
               {copied ? "Copied" : "Copy Raw Markdown"}
             </button>
           </div>
-          <pre className="overflow-x-auto p-4 rounded-md bg-secondary/40 font-mono text-[0.75rem] leading-relaxed text-foreground/80 max-h-[500px] overflow-y-auto">
+          <pre className="overflow-x-auto p-4 rounded-md bg-secondary/40 font-mono text-[0.75rem] leading-relaxed text-foreground/80 max-h-[500px] overflow-y-auto print:max-h-none print:overflow-visible print:whitespace-pre-wrap print:break-words">
             {markdownContent}
           </pre>
         </div>

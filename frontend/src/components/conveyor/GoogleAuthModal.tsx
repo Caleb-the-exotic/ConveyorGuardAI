@@ -22,18 +22,44 @@ export function GoogleAuthModal() {
     isOtpPending,
     pendingEmail,
     verifyOtp,
+    resendOtp,
     closeAuthModal,
   } = useAuth();
 
   const [otpCode, setOtpCode] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resending, setResending] = useState(false);
   const [userReports, setUserReports] = useState<SavedUserReport[]>([]);
   const [expandedReportId, setExpandedReportId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOtpPending) {
       setOtpCode("");
+      setResendCooldown(0);
+      setResending(false);
+    } else {
+      setResendCooldown(60);
     }
   }, [isOtpPending]);
+
+  useEffect(() => {
+    if (!isOtpPending || resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isOtpPending, resendCooldown]);
+
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || resending) return;
+    setResending(true);
+    try {
+      await resendOtp();
+      setResendCooldown(60);
+    } finally {
+      setResending(false);
+    }
+  };
 
   useEffect(() => {
     if (isAuthModalOpen && user?.email) {
@@ -245,6 +271,19 @@ export function GoogleAuthModal() {
               className="w-full bg-info text-info-foreground hover:bg-info/90 font-bold"
             >
               Verify Code
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleResendOtp}
+              disabled={resendCooldown > 0 || resending}
+              className="w-full border-border/80 text-xs font-semibold"
+            >
+              {resending
+                ? "Sending new code..."
+                : resendCooldown > 0
+                  ? `Resend OTP in ${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, "0")}`
+                  : "Resend OTP"}
             </Button>
             <Button
               type="button"

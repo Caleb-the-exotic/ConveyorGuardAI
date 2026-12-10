@@ -2,9 +2,11 @@ import os
 import time
 import json
 import base64
+import socket
 import smtplib
 import urllib.request
 import urllib.parse
+import urllib.error
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from typing import Dict, Any
@@ -40,8 +42,43 @@ def get_access_token() -> str:
         print(f"Error fetching access token: {e}")
         raise
 
+def _send_via_gmail_api(msg: MIMEMultipart, access_token: str) -> None:
+    """Send email over HTTPS (port 443) via Gmail REST API, avoiding SMTP/IPv6 blocks."""
+    raw_message = base64.urlsafe_b64encode(msg.as_bytes()).decode("utf-8")
+    payload = json.dumps({"raw": raw_message}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        data=payload,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        resp.read()
+
+
+def _send_via_ipv4_smtp(msg: MIMEMultipart, sender_email: str, access_token: str) -> None:
+    """Fallback SMTP sender forcing IPv4 resolution to avoid [Errno 101] on IPv6-disabled hosts."""
+    auth_string = f"user={sender_email}\1auth=Bearer {access_token}\1\1"
+    auth_b64 = base64.b64encode(auth_string.encode()).decode("utf-8")
+
+    # Resolve IPv4 address explicitly to prevent IPv6 [Errno 101] Network is unreachable
+    ipv4_addr = socket.getaddrinfo("smtp.gmail.com", 587, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
+    server = smtplib.SMTP(timeout=15)
+    server.connect(ipv4_addr, 587)
+    server._host = "smtp.gmail.com"
+    server.ehlo()
+    server.starttls()
+    server.ehlo()
+    server.docmd("AUTH", "XOAUTH2 " + auth_b64)
+    server.send_message(msg)
+    server.quit()
+
+
 def send_email(to_email: str, subject: str, text_content: str, html_content: str, from_name: str = "ConveyorGuard"):
-    """Sends an email using Gmail SMTP and XOAUTH2"""
+    """Sends an email via Gmail REST API (HTTPS), falling back to IPv4 SMTP XOAUTH2."""
     sender_email = os.environ.get("SENDER_EMAIL")
     if not sender_email:
         raise ValueError("Missing SENDER_EMAIL environment variable.")
@@ -56,18 +93,15 @@ def send_email(to_email: str, subject: str, text_content: str, html_content: str
     msg.attach(MIMEText(text_content, "plain"))
     msg.attach(MIMEText(html_content, "html"))
 
-    auth_string = f"user={sender_email}\1auth=Bearer {access_token}\1\1"
-
     try:
-        server = smtplib.SMTP("smtp.gmail.com", 587)
-        server.ehlo()
-        server.starttls()
-        server.docmd("AUTH", "XOAUTH2 " + base64.b64encode(auth_string.encode()).decode("utf-8"))
-        server.send_message(msg)
-        server.quit()
-    except Exception as e:
-        print(f"Error sending email to {to_email}: {e}")
-        raise
+        _send_via_gmail_api(msg, access_token)
+    except Exception as api_err:
+        print(f"Gmail API send failed ({api_err}), falling back to IPv4 SMTP...")
+        try:
+            _send_via_ipv4_smtp(msg, sender_email, access_token)
+        except Exception as smtp_err:
+            print(f"Error sending email to {to_email}: {smtp_err}")
+            raise
 
 def send_otp_email(email: str) -> str:
     import random

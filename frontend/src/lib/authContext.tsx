@@ -26,6 +26,7 @@ interface AuthContextType {
   isOtpPending: boolean;
   pendingEmail?: string;
   verifyOtp: (code: string) => Promise<void>;
+  resendOtp: () => Promise<void>;
 }
 
 const PRODUCTION_API_BASE = "https://conveyorguardai.onrender.com";
@@ -195,6 +196,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               });
               if (res.ok) {
                 const data = await res.json();
+                if (!data.email) {
+                  toast.error("Google account did not return an email address.");
+                  return;
+                }
                 const authUser: AuthUser = {
                   id: data.sub || "google-user",
                   name: data.name || data.email,
@@ -205,6 +210,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   authProvider: "google",
                 };
                 initiateOtpFlow(authUser);
+              } else {
+                toast.error(`Failed to retrieve Google profile (${res.status}).`);
               }
             } catch {
               toast.error("Failed to retrieve profile from Google API.");
@@ -227,6 +234,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     toast.info("Signed out of ConveyorGuard AI.");
   }, []);
 
+  const resendOtp = useCallback(async () => {
+    if (!pendingUser) return;
+    await initiateOtpFlow(pendingUser);
+  }, [pendingUser]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -241,6 +253,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isOtpPending,
         pendingEmail: pendingUser?.email,
         verifyOtp,
+        resendOtp,
       }}
     >
       {children}
